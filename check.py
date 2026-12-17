@@ -2,20 +2,18 @@ import json, os, urllib.request, urllib.error
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-URL = os.environ["https://api.computicket.dk/v2/arrangements?language=en"]          # the JSON endpoint from step 1
-TOPIC = os.environ["kai-tickets-x7f93kd82q"]        # your secret ntfy topic
+URL = os.environ["TICKET_URL"]
+TOPIC = os.environ["NTFY_TOPIC"].strip()
 PAGE = "https://computicket.dk/kbhswc/booking?types=44&types=45&organizers=103829"
 ARRANGEMENT_IDS = {44, 45}   # Wellness KAI, Wellness KAI weekend
 MIN_TICKETS = 2
 STATE_FILE = "state.json"
 
 def notify(text, title="Wellness KAI tickets available"):
-    if not TOPIC.strip():
-        raise SystemExit("NTFY_TOPIC secret is empty or missing")
-    if "/" in TOPIC or "ntfy.sh" in TOPIC:
+    if not TOPIC or "/" in TOPIC or "ntfy.sh" in TOPIC:
         raise SystemExit("NTFY_TOPIC must be the topic name only, e.g. kai-tickets-x7f93kd82q")
     req = urllib.request.Request(
-        f"https://ntfy.sh/{TOPIC.strip()}", data=text.encode("utf-8"),
+        f"https://ntfy.sh/{TOPIC}", data=text.encode("utf-8"),
         headers={"Title": title, "Priority": "high", "Click": PAGE,
                  "Tags": "ticket", "User-Agent": "Mozilla/5.0"})
     try:
@@ -29,10 +27,12 @@ def fetch():
         "Accept": "application/json",
         "Origin": "https://computicket.dk",
         "Referer": "https://computicket.dk/"})
-    return json.load(urllib.request.urlopen(req, timeout=20))
+    try:
+        return json.load(urllib.request.urlopen(req, timeout=20))
+    except urllib.error.HTTPError as e:
+        raise SystemExit(f"Ticket API returned HTTP {e.code}")
 
 def free_slots(data):
-    """Return {interval_id: (title, from, to, freeSpots)} for the wanted types."""
     out = {}
     for arr in data["data"]:
         if arr["id"] not in ARRANGEMENT_IDS:
@@ -54,7 +54,7 @@ def main():
 
     now = datetime.now(ZoneInfo("Europe/Copenhagen"))
     if not (7 <= now.hour < 23):
-        return  # outside window: do nothing, state untouched
+        return
 
     slots = free_slots(fetch())
     try:
