@@ -10,11 +10,18 @@ MIN_TICKETS = 2
 STATE_FILE = "state.json"
 
 def notify(text, title="Wellness KAI tickets available"):
+    if not TOPIC.strip():
+        raise SystemExit("NTFY_TOPIC secret is empty or missing")
+    if "/" in TOPIC or "ntfy.sh" in TOPIC:
+        raise SystemExit("NTFY_TOPIC must be the topic name only, e.g. kai-tickets-x7f93kd82q")
     req = urllib.request.Request(
-        f"https://ntfy.sh/{TOPIC}", data=text.encode("utf-8"),
-        headers={"Title": title, "Priority": "high",
-                 "Click": PAGE, "Tags": "ticket"})
-    urllib.request.urlopen(req, timeout=15)
+        f"https://ntfy.sh/{TOPIC.strip()}", data=text.encode("utf-8"),
+        headers={"Title": title, "Priority": "high", "Click": PAGE,
+                 "Tags": "ticket", "User-Agent": "Mozilla/5.0"})
+    try:
+        urllib.request.urlopen(req, timeout=15)
+    except urllib.error.HTTPError as e:
+        raise SystemExit(f"ntfy returned HTTP {e.code}: {e.read().decode(errors='replace')[:300]}")
 
 def fetch():
     req = urllib.request.Request(URL, headers={
