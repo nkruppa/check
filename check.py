@@ -1,4 +1,4 @@
-import json, os, urllib.request
+import json, os, urllib.request, urllib.error
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
