@@ -24,9 +24,11 @@ def notify(text, title="Wellness KAI tickets available"):
 def fetch():
     req = urllib.request.Request(URL, headers={
         "User-Agent": "Mozilla/5.0",
-        "Accept": "application/json",
+        "Accept": "application/json, text/plain, */*",
+        "Accept-Language": "en-US,en;q=0.9,da;q=0.8",
         "Origin": "https://computicket.dk",
-        "Referer": "https://computicket.dk/"})
+        "Referer": "https://computicket.dk/",
+        "siteid": "kbhswc"})
     try:
         return json.load(urllib.request.urlopen(req, timeout=20))
     except urllib.error.HTTPError as e:
