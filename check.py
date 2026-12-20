@@ -6,7 +6,7 @@ URL = os.environ["TICKET_URL"]
 TOPIC = os.environ["NTFY_TOPIC"].strip()
 PAGE = "https://computicket.dk/kbhswc/booking?types=44&types=45&organizers=103829"
 ARRANGEMENT_IDS = {44, 45}   # Wellness KAI, Wellness KAI weekend
-MIN_TICKETS = 2
+MIN_TICKETS = 1
 STATE_FILE = "state.json"
 
 def notify(text, title="Wellness KAI tickets available"):
