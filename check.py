@@ -55,7 +55,7 @@ def main():
         return
 
     now = datetime.now(ZoneInfo("Europe/Copenhagen"))
-    if not (7 <= now.hour < 23):
+    if not (0 <= now.hour < 24):
         return
 
     slots = free_slots(fetch())
